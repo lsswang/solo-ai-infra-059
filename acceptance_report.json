@@ -1,0 +1,418 @@
+{
+  "tool": "aircargo-acceptance",
+  "protocol": "ACM/1",
+  "generated_at_unix": 1796938373.4279783,
+  "functional_checks": [
+    {
+      "id": "exhaustive_cut_equivalence",
+      "ok": true,
+      "title": "短报文各切点穷举 / 逐字节 / 零长空块事件等价",
+      "detail": {
+        "messages": 8,
+        "exhaustive_cuts": 927,
+        "delim_crossing_cuts": 29,
+        "utf8_crossing_cuts": 49,
+        "byte_drip_failures": 0,
+        "failures": []
+      }
+    },
+    {
+      "id": "rare_char_cross_boundary",
+      "ok": true,
+      "title": "汉字跨片腰斩（含四字节）后品名完整还原",
+      "detail": {
+        "split_cases": 15,
+        "failures": []
+      }
+    },
+    {
+      "id": "delimiter_cross_boundary",
+      "ok": true,
+      "title": "多字节分隔符跨片拆裂后正确成帧验闭",
+      "detail": {
+        "split_points": 3,
+        "failures": []
+      }
+    },
+    {
+      "id": "bad_checksum_quarantine",
+      "ok": true,
+      "title": "坏校验整舱拒收（任意劈分等价）且仅预览不入账",
+      "detail": {
+        "variants": 3,
+        "reasons": {
+          "body_flip": "checksum_mismatch",
+          "crc_tamper": "checksum_mismatch",
+          "count_tamper": "item_count_mismatch"
+        },
+        "failures": []
+      }
+    },
+    {
+      "id": "trailing_residual",
+      "ok": true,
+      "title": "末段残流容错：已验舱入账、残舱报不完整且不崩",
+      "detail": {
+        "event_types": [
+          "manifest_head",
+          "item_preview",
+          "manifest_verified",
+          "manifest_head",
+          "stream_residual",
+          "manifest_incomplete"
+        ],
+        "ledger": {
+          "manifests": 1,
+          "items": 1,
+          "duplicate_commits": 0
+        }
+      }
+    },
+    {
+      "id": "release_desk_scenarios",
+      "ok": true,
+      "title": "放行台：验闭翻脸暂扣 / 读新值 / 禁运阻断 / 库容不足 / 邻区出单 / 老条快照不改",
+      "detail": {
+        "failures": [],
+        "evidence": {
+          "first_slip": "AF-00000001",
+          "flip_decision": {
+            "ok": false,
+            "status": "DETAINED_PENDING_INSPECTION",
+            "status_label_cn": "暂扣待查（舱单尾签受损）",
+            "code": "MANIFEST_TAIL_DAMAGED",
+            "reason": "舱单 D-001 已由验闭通过转为尾签受损（v2：口岸复算发现尾签受损），该票货立即暂扣待查，不得放行",
+            "shipment_key": [
+              "D-001",
+              1
+            ],
+            "zone": "Z-A",
+            "details": {
+              "manifest_state": "TAIL_DAMAGED",
+              "manifest_version": 2,
+              "registry_revision": 2
+            },
+            "slip_no": null
+          },
+          "embargo_decision": {
+            "ok": false,
+            "status": "REJECTED_EMBARGO",
+            "status_label_cn": "禁运品目驳回",
+            "code": "CATEGORY_EMBARGOED",
+            "reason": "品目「烟花爆竹」(FWKS) 命中危化品禁运表：烟花爆竹属危化品禁运表",
+            "shipment_key": [
+              "D-002",
+              1
+            ],
+            "zone": "Z-A",
+            "details": {
+              "category": "FWKS",
+              "category_label": "烟花爆竹",
+              "embargo_revision": 1,
+              "embargo_banned": [
+                "FWKS"
+              ]
+            },
+            "slip_no": null
+          },
+          "capacity_decision": {
+            "ok": false,
+            "status": "REJECTED_CAPACITY",
+            "status_label_cn": "库区库容不足驳回",
+            "code": "INSUFFICIENT_CAPACITY",
+            "reason": "库区 Z-A 剩余吨位不足：本票需 800 kg，台账剩余 0 kg，缺口 800 kg；驳回并请改配隔壁充裕仓区",
+            "shipment_key": [
+              "D-003",
+              1
+            ],
+            "zone": "Z-A",
+            "details": {
+              "zone": "Z-A",
+              "needed_kg": 800,
+              "remaining_kg": 0,
+              "shortfall_kg": 800,
+              "capacity_revision": 2
+            },
+            "slip_no": null
+          },
+          "refresh_decision": {
+            "ok": true,
+            "status": "ISSUED",
+            "status_label_cn": "已出放行凭条",
+            "code": "SLIP_ISSUED",
+            "reason": "放行凭条 AF-00000002 已出：D-003#1 「精密仪器」→ Z-A（扣 800 kg，余 200 kg）",
+            "shipment_key": [
+              "D-003",
+              1
+            ],
+            "zone": "Z-A",
+            "details": {
+              "slip_no": "AF-00000002",
+              "capacity_before_kg": 1000,
+              "capacity_after_kg": 200,
+              "snapshot_hash": "062b3ce5af367d5c38ee75f304714c9448dcbf555922d06856ef56e7fe9fe65c"
+            },
+            "slip_no": "AF-00000002"
+          },
+          "neighbor_decision": {
+            "ok": true,
+            "status": "ISSUED",
+            "status_label_cn": "已出放行凭条",
+            "code": "SLIP_ISSUED",
+            "reason": "放行凭条 AF-00000003 已出：D-004#1 「邻区普通货𪚥」→ Z-B（扣 90000 kg，余 10000 kg）",
+            "shipment_key": [
+              "D-004",
+              1
+            ],
+            "zone": "Z-B",
+            "details": {
+              "slip_no": "AF-00000003",
+              "capacity_before_kg": 100000,
+              "capacity_after_kg": 10000,
+              "snapshot_hash": "3ebd637d6cdf23f0c58f8013c09ddb987fab5aacfb952bb16be7feb299de5bde"
+            },
+            "slip_no": "AF-00000003"
+          }
+        },
+        "desk_counts": {
+          "ISSUED": 3,
+          "DETAINED_PENDING_INSPECTION": 1,
+          "REJECTED_EMBARGO": 1,
+          "REJECTED_CAPACITY": 1
+        },
+        "slip_count": 3
+      }
+    },
+    {
+      "id": "confirmed_manifest_dedup",
+      "ok": true,
+      "title": "已确认舱单重投不重记（账幂等）",
+      "detail": {
+        "ledger": {
+          "manifests": 1,
+          "items": 1,
+          "duplicate_commits": 1
+        },
+        "second_verified_events": 1
+      }
+    },
+    {
+      "id": "breakpoint_resume_equivalence",
+      "ok": true,
+      "title": "断链后凭偏移标记续读：不漏项不重记，事件与全文直解等价",
+      "detail": {
+        "corpus_bytes": 74294,
+        "cut": 32234,
+        "cases": [
+          {
+            "mode": "whole-chunks",
+            "ledger_matches": true,
+            "continuation_trace_matches": true,
+            "recovery_digest_matches_suffix": true,
+            "overlap_bytes": 60,
+            "duplicate_commits": 0
+          },
+          {
+            "mode": "small-chunks",
+            "ledger_matches": true,
+            "continuation_trace_matches": true,
+            "recovery_digest_matches_suffix": true,
+            "overlap_bytes": 60,
+            "duplicate_commits": 0
+          },
+          {
+            "mode": "byte-prefix",
+            "ledger_matches": true,
+            "continuation_trace_matches": true,
+            "recovery_suffix": true
+          }
+        ],
+        "digest_rescan_bytes": 42120,
+        "failures": []
+      }
+    }
+  ],
+  "functional_ok": true,
+  "load": {
+    "corpus": {
+      "manifests": 4000,
+      "items": 32345,
+      "bytes": 3353369,
+      "bytes_mib": 3.198,
+      "segment_count": 32000,
+      "seed": 20261210,
+      "rare_char_sample": [
+        "龘",
+        "䶮",
+        "𪚥",
+        "𰻞"
+      ]
+    },
+    "first_preview": {
+      "first_preview_offset_bytes": 117,
+      "first_preview_manifest": "ACM00001",
+      "preview_before_tail": true
+    },
+    "timing": {
+      "segments_32000_consume_seconds": 0.1708,
+      "segments_32000_desk_seconds": 0.43889086700073676,
+      "segments_32000_total_seconds": 0.6097,
+      "slow_drip_1byte_seconds": 0.714,
+      "block_4k_seconds": 0.1515,
+      "whole_seconds": 0.1575,
+      "random_cuts_seconds": 0.1712,
+      "wall_seconds": 2.5945,
+      "limits": {
+        "slow_drip_max_s": 6.0,
+        "block4k_max_s": 1.5
+      }
+    },
+    "memory": {
+      "in_process_peak_rss_kb": 112780,
+      "in_process_peak_rss_mib": 110.14,
+      "limit_mib": 36.0,
+      "note": "进程内峰值含多轮对照运行；常驻上限的权威判定见 memory_strategy_probes.*.peak_rss_mib（独立进程）",
+      "compact_rescan_bytes": 0,
+      "offset_digest_rescan_bytes": 3353369,
+      "offset_digest_seconds": 0.2231,
+      "isolated_compact_peak_rss_mib": 29.6,
+      "isolated_full_desk_peak_rss_mib": 35.44,
+      "isolated_digest_peak_rss_mib": 36.7
+    },
+    "load_run": {
+      "verified": 4000,
+      "rejected": 0,
+      "ledger": {
+        "manifests": 4000,
+        "items": 32345,
+        "duplicate_commits": 0
+      },
+      "events": 40345,
+      "desk": {
+        "seconds": 0.4389,
+        "decision_calls": 32345,
+        "outcome_counts": {
+          "ISSUED": 30073,
+          "REJECTED_EMBARGO": 2272
+        },
+        "slip_indexed": 0,
+        "journal_path": "/tmp/aircargo-slips-zfyv0dny.jsonl",
+        "journal_lines": 30073,
+        "embargo_codes": [
+          "FWKS"
+        ]
+      }
+    },
+    "equivalence": {
+      "whole": "84d850a2426293b46a7ede84ff992872939aee77797034029c551468df7651d5",
+      "segments_32000": "84d850a2426293b46a7ede84ff992872939aee77797034029c551468df7651d5",
+      "slow_drip_1byte": "84d850a2426293b46a7ede84ff992872939aee77797034029c551468df7651d5",
+      "block_4k": "84d850a2426293b46a7ede84ff992872939aee77797034029c551468df7651d5",
+      "random_cuts": "84d850a2426293b46a7ede84ff992872939aee77797034029c551468df7651d5",
+      "all_equal": true
+    },
+    "resume": {
+      "mid_manifest": {
+        "cut_offset": 1690414,
+        "resume_offset": 1690214,
+        "overlap_rescan_bytes": 200,
+        "reference_manifests": 4000,
+        "resumed_manifests": 4000,
+        "missing_keys": 0,
+        "extra_keys": 0,
+        "duplicate_commits": 0,
+        "ledger_matches": true
+      },
+      "boundary": {
+        "cut_offset": 1690214,
+        "resume_offset": 1690214,
+        "overlap_rescan_bytes": 0,
+        "reference_manifests": 4000,
+        "resumed_manifests": 4000,
+        "missing_keys": 0,
+        "extra_keys": 0,
+        "duplicate_commits": 0,
+        "ledger_matches": true
+      },
+      "event_equivalence_covered_by": "functional_checks.breakpoint_resume_equivalence"
+    },
+    "checks": {
+      "equivalence_all_modes": true,
+      "segmented_order_ok": true,
+      "segmented_4000_manifests": true,
+      "desk_journal_complete": true,
+      "slow_drip_within_6s": true,
+      "block4k_within_1_5s": true,
+      "resume_mid_ledger_match": true,
+      "resume_boundary_ledger_match": true,
+      "digest_rescan_covers_stream": true,
+      "rss_isolated_within_36mib": true
+    },
+    "all_checks_ok": true
+  },
+  "overall_ok": true,
+  "memory_strategy_probes": {
+    "compact_items": {
+      "strategy": "compact_items",
+      "with_desk": false,
+      "source": "streaming_4000x8_segments",
+      "bytes": 0,
+      "stream_bytes_note": "compact 流式源不持有全流字节",
+      "seconds": 0.2856,
+      "events": 40345,
+      "verified": 4000,
+      "ledger": {
+        "manifests": 4000,
+        "items": 32345,
+        "duplicate_commits": 0
+      },
+      "rescan_bytes": 0,
+      "peak_rss_kb": 30312,
+      "peak_rss_mib": 29.6,
+      "rss_within_36mib": true
+    },
+    "compact_items__full_desk_journal": {
+      "strategy": "compact_items",
+      "with_desk": true,
+      "pipelined": true,
+      "source": "streaming_4000x8_segments",
+      "bytes": 0,
+      "pipeline_seconds": 0.7395,
+      "verified": 4000,
+      "ledger": {
+        "manifests": 4000,
+        "items": 32345,
+        "duplicate_commits": 0
+      },
+      "desk_counts": {
+        "ISSUED": 30073,
+        "REJECTED_EMBARGO": 2272
+      },
+      "journal_path": "/tmp/aircargo-slips-isolated-yzkt57m2.jsonl",
+      "journal_lines": 30073,
+      "rescan_bytes": 0,
+      "peak_rss_kb": 36292,
+      "peak_rss_mib": 35.44,
+      "rss_within_36mib": true
+    },
+    "offset_digest": {
+      "strategy": "offset_digest",
+      "with_desk": false,
+      "source": "full_corpus_with_rescan_provider",
+      "bytes": 3353369,
+      "stream_bytes_note": "compact 流式源不持有全流字节",
+      "seconds": 0.2181,
+      "events": 40345,
+      "verified": 4000,
+      "ledger": {
+        "manifests": 4000,
+        "items": 32345,
+        "duplicate_commits": 0
+      },
+      "rescan_bytes": 3353369,
+      "peak_rss_kb": 37584,
+      "peak_rss_mib": 36.7,
+      "rss_within_36mib": false
+    }
+  }
+}

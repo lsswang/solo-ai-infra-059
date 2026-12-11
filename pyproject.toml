@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aircargo-manifest-station"
+version = "1.0.0"
+description = "抗任意字节劈分的航空货运舱单流消费器与口岸货运舱单放行台（ACM/1）"
+requires-python = ">=3.9"
+authors = [{ name = "Port Cargo Station" }]
+# 核心实现只使用 Python 标准库；pytest 仅用于本仓库自测。
+dependencies = []
+
+[tool.setuptools]
+packages = ["aircargo"]
+
+[tool.pytest.ini_options]
+# 不设 testpaths：直接 `pytest` 会收集 /workspace 下所有 test_*.py
+# （含 tests/ 与可能由验收方放入根目录的测试）。
+pythonpath = ["."]
+addopts = "-ra"
+markers = [
+    "slow: 全量 32000 段/逐字节负载与端到端 CLI 验收（秒级）",
+]
